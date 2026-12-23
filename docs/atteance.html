@@ -17,9 +17,9 @@
       --neon-cyan: #00cbfe;
       --neon-blue: #6a00ff;
       --neon-purple: #4e5add;
-      --neon-pink: #6a00ff;
+      --neon-pink: #b69cff;
       --neon-green: #38ef7d;
-      --neon-amber: #6c0bf5;
+      --neon-amber: #b69cff;
       --neon-red: #ef4444;
       --glass-bg: rgba(26, 18, 38, 0.85);
       --glass-card: rgba(33, 22, 48, 0.75);
@@ -1268,6 +1268,8 @@
         <div class="auth-tab active" id="tab-signup" onclick="toggleAuthMode('signup')">Register Department</div>
       </div>
 
+      <p class="hint" style="margin: 0 0 16px;">Accounts and attendance are saved only in this browser on this device. Export the month to Excel to keep a copy.</p>
+
       <!-- Sign In Form -->
       <form id="signin-form" style="display: none;" onsubmit="handleSignIn(event)">
         <div class="input-group">
@@ -1924,12 +1926,15 @@
     }
 
     // Initialize Storage
-    function initStorage() {
+    async function initStorage() {
       populateDropdownOptions();
 
       // Clean up legacy demo data if present
       let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
       users = users.filter(u => u.id !== 'demo-aiml' && u.email !== 'faculty@college.edu');
+      for (const u of users) {
+        if (u.password) await setPassword(u, u.password);
+      }
       localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
       localStorage.removeItem(STORAGE_STUDENTS_PREFIX + 'demo-aiml');
 
@@ -1974,6 +1979,24 @@
     }
 
     // --- Authentication Functions ---
+    // Passwords are kept only as a salted hash. Older accounts are converted when the page opens.
+    async function hashPassword(password, salt) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 210000 }, key, 256);
+      return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function setPassword(user, password) {
+      if (!crypto.subtle) { // only missing when opened over plain http on another machine
+        user.password = password;
+        return;
+      }
+      user.salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      user.passwordHash = await hashPassword(password, user.salt);
+      delete user.password;
+    }
+
     function toggleAuthMode(mode) {
       const signinTab = document.getElementById('tab-signin');
       const signupTab = document.getElementById('tab-signup');
@@ -1993,15 +2016,17 @@
       }
     }
 
-    function handleSignIn(e) {
+    async function handleSignIn(e) {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pwd = document.getElementById('login-pwd').value;
 
       const users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
-      const user = users.find(u => (u.email.toLowerCase() === email || u.id === email) && u.password === pwd);
+      const user = users.find(u => u.email.toLowerCase() === email || u.id === email);
+      const ok = user && (user.passwordHash ? (await hashPassword(pwd, user.salt)) === user.passwordHash : user.password === pwd);
 
-      if (user) {
+      if (ok) {
+        document.getElementById('login-pwd').value = '';
         loginSession(user);
         showToast(`Welcome, ${user.name}!`);
       } else {
@@ -2009,7 +2034,7 @@
       }
     }
 
-    function handleSignUp(e) {
+    async function handleSignUp(e) {
       e.preventDefault();
       const faculty = document.getElementById('reg-faculty').value.trim();
       const dept = document.getElementById('reg-dept').value.trim();
@@ -2036,7 +2061,6 @@
       const newUser = {
         id: 'user_' + Date.now(),
         email: email,
-        password: pwd,
         name: faculty,
         deptName: dept,
         classSection: classSec,
@@ -2045,6 +2069,7 @@
         section: section
       };
 
+      await setPassword(newUser, pwd);
       users.push(newUser);
       localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
       localStorage.setItem(STORAGE_STUDENTS_PREFIX + newUser.id, JSON.stringify({}));
@@ -2188,6 +2213,9 @@
             return;
           }
 
+          const existing = Object.keys(studentDict).length;
+          if (existing && !confirm(`Replace the current roster (${existing} students) with the ${count} students in this file?`)) return;
+
           studentDict = parsedStudents;
           saveStudentData();
           renderRosterTable();
@@ -2222,15 +2250,17 @@
         const row = rows[r];
         if (!Array.isArray(row)) continue;
 
-        for (let c = 0; c < row.length; c++) {
-          const val = String(row[c] || '').trim().toLowerCase();
-          if (rollColIdx === -1 && (val.includes('roll') || val.includes('reg') || val.includes('id') || val === 'r.no' || val === 's.no')) {
-            rollColIdx = c;
+        // Best match first, so a serial number column (S.No) is not taken as the roll number
+        const cells = Array.from(row, v => String(v ?? '').trim().toLowerCase());
+        const find = (...tests) => {
+          for (const test of tests) {
+            const c = cells.findIndex(v => test.test(v));
+            if (c !== -1) return c;
           }
-          if (nameColIdx === -1 && (val.includes('name') || val.includes('student'))) {
-            nameColIdx = c;
-          }
-        }
+          return -1;
+        };
+        rollColIdx = find(/roll/, /\breg/, /\bid\b/, /^r\.? ?no\.?$/, /^s\.? ?no\.?$/);
+        nameColIdx = find(/student.*name/, /^name/, /name/, /^students?$/);
 
         if (rollColIdx !== -1 && nameColIdx !== -1) {
           startRow = r + 1;
@@ -2248,8 +2278,8 @@
         const row = rows[i];
         if (!Array.isArray(row) || row.length === 0) continue;
 
-        let roll = String(row[rollColIdx] || '').trim();
-        let name = String(row[nameColIdx] || '').trim();
+        let roll = String(row[rollColIdx] ?? '').trim();
+        let name = String(row[nameColIdx] ?? '').trim();
 
         if (!roll || !name) continue;
         if (/roll|reg|name/i.test(roll) && /roll|reg|name/i.test(name)) continue;
@@ -2262,7 +2292,7 @@
 
     // Pure JavaScript CSV Fallback Parser
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+      const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).filter(line => line.trim().length > 0);
       const rows = lines.map(line => {
         const matched = [];
         let curr = '';
@@ -2323,18 +2353,23 @@
         XLSX.utils.book_append_sheet(wb, ws, "Students");
         XLSX.writeFile(wb, "College_Student_Roster_Template.xlsx");
       } else {
-        const csvContent = "data:text/csv;charset=utf-8," +
-          "Roll No,Student Name\n" +
+        const csvContent = "Roll No,Student Name\n" +
           sampleData.map(e => `${e["Roll No"]},${e["Student Name"]}`).join("\n");
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", "College_Student_Roster_Template.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        downloadCsv(csvContent, "College_Student_Roster_Template.csv");
       }
       showToast('Downloaded clean student template!');
+    }
+
+    // A Blob keeps every character (a data: link was cut off at '#'); the BOM lets Excel read other scripts
+    function downloadCsv(content, fileName) {
+      const url = URL.createObjectURL(new Blob(['\ufeff' + content], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function clearRosterData() {
@@ -2409,6 +2444,12 @@
         return;
       }
 
+      const taken = Object.keys(studentDict).find(r => r.toLowerCase() === roll.toLowerCase());
+      if (taken) {
+        alert(`Roll number ${taken} already belongs to ${studentDict[taken]}. Use Edit to change it.`);
+        return;
+      }
+
       studentDict[roll] = name;
       saveStudentData();
       renderRosterTable();
@@ -2441,6 +2482,12 @@
 
       if (!newRoll || !newName) {
         alert('Please provide both Roll Number and Student Name.');
+        return;
+      }
+
+      const taken = Object.keys(studentDict).find(r => r !== origRoll && r.toLowerCase() === newRoll.toLowerCase());
+      if (taken) {
+        alert(`Roll number ${taken} already belongs to ${studentDict[taken]}.`);
         return;
       }
 
@@ -2612,10 +2659,11 @@
         yearSelect.value = currentYear;
       }
 
-      // Default month to current month if not set
+      // Open on the current month the first time (a select always has a value, so track it)
       const monthSelect = document.getElementById('storage-month-select');
-      if (!monthSelect.value) {
+      if (!monthSelect.dataset.ready) {
         monthSelect.value = String(new Date().getMonth() + 1).padStart(2, '0');
+        monthSelect.dataset.ready = '1';
       }
 
       populateStorageDateOptions();
@@ -2698,7 +2746,7 @@
               <span style="font-size: 0.82rem; color: var(--neon-cyan); margin-left: 8px;">(${day}/${selectedMonth}/${selectedYear})</span>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-muted);">
-              Class: <strong>${(fn && fn.classSection) || (an && an.classSection) || (currentUser && currentUser.classSection) || '-'}</strong>
+              Class: <strong>${escapeHtml((fn && fn.classSection) || (an && an.classSection) || (currentUser && currentUser.classSection) || '-')}</strong>
             </div>
           </div>
           <div class="sessions-grid">
@@ -2740,8 +2788,8 @@
       }
 
       const pctColor = sessionData.percentage >= 75 ? 'var(--neon-green)' : 'var(--neon-amber)';
-      const absRolls = sessionData.absentees.map(a => a.roll).join(', ') || 'None';
-      const odRolls = sessionData.onDuty.map(o => o.roll).join(', ') || 'None';
+      const absRolls = escapeHtml(sessionData.absentees.map(a => a.roll).join(', ') || 'None');
+      const odRolls = escapeHtml(sessionData.onDuty.map(o => o.roll).join(', ') || 'None');
       const boxId = `report-box-${year}-${month}-${day}-${sessionType}`;
       const btnId = `btn-report-${year}-${month}-${day}-${sessionType}`;
 
@@ -2812,13 +2860,13 @@
             <strong style="color: #fff; font-size: 0.82rem;">📋 ${rec.displayDate} (${rec.session})</strong>
           </div>
           <div style="display: flex; gap: 6px;">
-            <button type="button" class="btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.68rem;" onclick="copySpecificReportText(\`${escapeAttr(rawReport)}\`)">📋 Copy</button>
+            <button type="button" class="btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.68rem;" onclick="copySpecificReportText('${escapeAttr(rawReport)}')">📋 Copy</button>
             <button type="button" class="action-del-btn" style="padding: 2px 6px; font-size: 0.68rem;" onclick="toggleInlineReport('${year}', '${month}', '${day}', '${session}')">✕</button>
           </div>
         </div>
 
         <div style="font-size: 0.76rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 8px;">
-          <div>Class: <strong>${rec.classSection}</strong></div>
+          <div>Class: <strong>${escapeHtml(rec.classSection)}</strong></div>
           <div>Present: <strong style="color: var(--neon-green);">${rec.presentCount} / ${rec.totalStudents}</strong> (${rec.percentage}%)</div>
           <div>Absent: <strong style="color: var(--neon-pink);">${rec.absCount}</strong> | On-Duty: <strong style="color: var(--neon-amber);">${rec.odCount}</strong></div>
         </div>
@@ -2927,16 +2975,9 @@
         XLSX.writeFile(wb, `${fileName}.xlsx`);
       } else {
         const headers = Object.keys(rows[0]);
-        const csvContent = "data:text/csv;charset=utf-8," +
-          headers.join(",") + "\n" +
-          rows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(",")).join("\n");
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute("download", `${fileName}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const csvContent = headers.join(",") + "\n" +
+          rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(",")).join("\n");
+        downloadCsv(csvContent, `${fileName}.csv`);
       }
 
       showToast(`📊 Exported monthly attendance register!`);
@@ -2949,17 +2990,34 @@
 
     function parseRollNumbers(str) {
       if (!str || !str.trim()) return [];
-      return str.split(',')
+      return str.split(/[,\n]/)
         .map(item => item.trim())
         .filter(item => item.length > 0);
     }
 
-    function updateLiveInputHints() {
-      const arrab = parseRollNumbers(absInput.value);
-      const arrod = parseRollNumbers(odInput.value);
+    // Match typed rolls to the roster: ignores upper/lower case and repeats
+    function matchRolls(typed) {
+      const byLower = new Map(Object.keys(studentDict).map(r => [r.toLowerCase(), r]));
+      const rolls = [];
+      const unknown = [];
+      typed.forEach(t => {
+        const roll = byLower.get(t.toLowerCase());
+        if (!roll) {
+          if (!unknown.includes(t)) unknown.push(t);
+        } else if (!rolls.includes(roll)) {
+          rolls.push(roll);
+        }
+      });
+      return { rolls, unknown };
+    }
 
-      document.getElementById('abs-count-hint').innerText = `${arrab.length} selected`;
-      document.getElementById('od-count-hint').innerText = `${arrod.length} selected`;
+    function updateLiveInputHints() {
+      const hint = (input) => {
+        const { rolls, unknown } = matchRolls(parseRollNumbers(input.value));
+        return `${rolls.length} selected` + (unknown.length ? `, ${unknown.length} not in roster` : '');
+      };
+      document.getElementById('abs-count-hint').innerText = hint(absInput);
+      document.getElementById('od-count-hint').innerText = hint(odInput);
     }
 
     function clickk() {
@@ -2974,14 +3032,28 @@
       // Automatically capture current date, time and session
       const { yyyy, mm, dd, dateVal, fd, timeStr, session } = getCurrentAttendanceDateTime();
 
-      let arrab = parseRollNumbers(absInput.value);
-      let arrod = parseRollNumbers(odInput.value);
+      const absent = matchRolls(parseRollNumbers(absInput.value));
+      const duty = matchRolls(parseRollNumbers(odInput.value));
+
+      // Stop on typing mistakes instead of saving a wrong count
+      const unknown = [...absent.unknown, ...duty.unknown];
+      if (unknown.length) {
+        alert(`Not in the student roster: ${unknown.join(', ')}\n\nPlease correct these roll numbers. Nothing was saved.`);
+        return;
+      }
+      const both = absent.rolls.filter(r => duty.rolls.includes(r));
+      if (both.length) {
+        alert(`In both Absentees and On-Duty: ${both.join(', ')}\n\nPlease keep each student in one list only. Nothing was saved.`);
+        return;
+      }
+
+      let arrab = absent.rolls;
+      let arrod = duty.rolls;
 
       let lab = arrab.length;
       let lod = arrod.length;
 
       let pr = totalStudents - lab - lod;
-      if (pr < 0) pr = 0;
       let pc = (pr / totalStudents) * 100;
       let npc = Math.round(pc);
 
@@ -3008,7 +3080,7 @@
 
       let reportHtml = '';
       reportHtml += `${fd} (${session})<br>`;
-      reportHtml += `${classHeading}<br>`;
+      reportHtml += `${escapeHtml(classHeading)}<br>`;
       reportHtml += `TOTAL STUDENTS ON-ROLL: ${totalStudents}<br>`;
       reportHtml += `TODAY'S NUMBER OF PHYSICAL PRESENT: ${pr}<br>`;
       reportHtml += `NUMBER OF STUDENTS ABSENT: ${lab}<br>`;
@@ -3020,7 +3092,7 @@
       if (lab !== 0) {
         for (let i in arrab) {
           let s = `${arrab[i]} - ${result[i]}`;
-          reportHtml += `${s}<br>`;
+          reportHtml += `${escapeHtml(s)}<br>`;
         }
       }
 
@@ -3029,7 +3101,7 @@
       if (lod !== 0) {
         for (let i in arrod) {
           let s = `${arrod[i]} - ${resod[i]}`;
-          reportHtml += `${s}<br>`;
+          reportHtml += `${escapeHtml(s)}<br>`;
         }
       }
 
@@ -3153,7 +3225,8 @@
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
+      // Safe inside a single-quoted JavaScript string in an HTML attribute
+      return escapeHtml(JSON.stringify(String(str)).slice(1, -1).replace(/'/g, "\\'"));
     }
 
     // Close modal when clicking outside
