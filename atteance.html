@@ -14,20 +14,20 @@
 
   <style>
     :root {
-      --neon-cyan: #00f2fe;
-      --neon-blue: #0072ff;
-      --neon-purple: #9d4edd;
-      --neon-pink: #ff007f;
+      --neon-cyan: #00cbfe;
+      --neon-blue: #6a00ff;
+      --neon-purple: #4e5add;
+      --neon-pink: #6a00ff;
       --neon-green: #38ef7d;
-      --neon-amber: #f59e0b;
+      --neon-amber: #6c0bf5;
       --neon-red: #ef4444;
-      --glass-bg: rgba(18, 24, 38, 0.85);
-      --glass-card: rgba(22, 30, 48, 0.75);
+      --glass-bg: rgba(26, 18, 38, 0.85);
+      --glass-card: rgba(33, 22, 48, 0.75);
       --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-border-glow: rgba(0, 242, 254, 0.35);
-      --text-main: #f8fafc;
+      --glass-border-glow: rgba(0, 203, 254, 0.35);
+      --text-main: #faf8fc;
       --text-muted: #94a3b8;
-      --bg-dark: #020617;
+      --bg-dark: #0b0217;
     }
 
     * {
@@ -38,7 +38,7 @@
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at 15% 15%, #231138 0%, #0a0f24 45%, #020617 100%);
+      background: radial-gradient(circle at 15% 15%, #111438 0%, #150a24 45%, #0b0217 100%);
       min-height: 100vh;
       color: var(--text-main);
       padding: 0 0 40px 0;
@@ -48,7 +48,7 @@
     /* Top Navigation Bar */
     .navbar {
       display: none; /* Shown when logged in */
-      background: rgba(10, 15, 30, 0.92);
+      background: rgba(18, 10, 30, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--glass-border);
@@ -80,7 +80,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-decoration: none;
-      filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.35));
+      filter: drop-shadow(0 0 10px rgba(0, 203, 254, 0.35));
     }
 
     .nav-badges {
@@ -102,15 +102,15 @@
     }
 
     .badge-cyan {
-      background: rgba(0, 242, 254, 0.12);
+      background: rgba(0, 203, 254, 0.12);
       color: var(--neon-cyan);
-      border: 1px solid rgba(0, 242, 254, 0.3);
+      border: 1px solid rgba(0, 203, 254, 0.3);
     }
 
     .badge-purple {
-      background: rgba(157, 78, 221, 0.15);
-      color: #c77dff;
-      border: 1px solid rgba(157, 78, 221, 0.35);
+      background: rgba(78, 90, 221, 0.15);
+      color: #7d88ff;
+      border: 1px solid rgba(78, 90, 221, 0.35);
     }
 
     .badge-green {
@@ -120,9 +120,9 @@
     }
 
     .badge-amber {
-      background: rgba(245, 158, 11, 0.15);
+      background: rgba(108, 11, 245, 0.15);
       color: var(--neon-amber);
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      border: 1px solid rgba(108, 11, 245, 0.3);
     }
 
     .nav-links {
@@ -155,9 +155,9 @@
 
     .nav-tab-btn.active {
       color: #ffffff;
-      background: linear-gradient(135deg, rgba(0, 198, 255, 0.25), rgba(0, 114, 255, 0.25));
-      border-color: rgba(0, 242, 254, 0.4);
-      box-shadow: 0 0 12px rgba(0, 242, 254, 0.2);
+      background: linear-gradient(135deg, rgba(0, 204, 255, 0.25), rgba(106, 0, 255, 0.25));
+      border-color: rgba(0, 203, 254, 0.4);
+      box-shadow: 0 0 12px rgba(0, 203, 254, 0.2);
     }
 
     .btn-logout {
@@ -207,7 +207,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-align: center;
-      filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.3));
+      filter: drop-shadow(0 0 15px rgba(0, 203, 254, 0.3));
     }
 
     .subtitle {
@@ -229,7 +229,7 @@
     .input-group label {
       font-size: 0.85rem;
       font-weight: 700;
-      color: #e2e8f0;
+      color: #e8e2f0;
       letter-spacing: 0.8px;
       display: flex;
       justify-content: space-between;
@@ -250,7 +250,7 @@
       width: 100%;
       box-sizing: border-box;
       border: 1px solid var(--glass-border);
-      background-color: rgba(15, 23, 42, 0.85);
+      background-color: rgba(26, 15, 42, 0.85);
       border-radius: 12px;
       padding: 13px 18px;
       font-size: 0.98rem;
@@ -265,16 +265,16 @@
     }
 
     select option {
-      background: #0b1120;
-      color: #f8fafc;
+      background: #140b20;
+      color: #faf8fc;
       padding: 12px;
     }
 
     input:focus, select:focus {
       outline: none;
       border-color: var(--neon-cyan);
-      background-color: rgba(15, 23, 42, 0.98);
-      box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+      background-color: rgba(26, 15, 42, 0.98);
+      box-shadow: 0 0 20px rgba(0, 203, 254, 0.25);
     }
 
     .hint {
@@ -306,8 +306,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 242, 254, 0.1);
-      border: 1px solid rgba(0, 242, 254, 0.3);
+      background: rgba(0, 203, 254, 0.1);
+      border: 1px solid rgba(0, 203, 254, 0.3);
       padding: 6px 12px;
       border-radius: 10px;
       margin-top: 8px;
@@ -346,16 +346,16 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      background: linear-gradient(135deg, #00ccff, #6a00ff);
       color: #ffffff;
-      box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+      box-shadow: 0 4px 15px rgba(0, 204, 255, 0.4);
       flex: 1;
       min-width: 130px;
     }
 
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 22px rgba(0, 198, 255, 0.6);
+      box-shadow: 0 6px 22px rgba(0, 204, 255, 0.6);
     }
 
     .btn-secondary {
@@ -373,7 +373,7 @@
     }
 
     .btn-success {
-      background: linear-gradient(135deg, #11998e, #38ef7d);
+      background: linear-gradient(135deg, #117e99, #38ef7d);
       color: #052e16;
       box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
       flex: 1;
@@ -386,16 +386,16 @@
     }
 
     .btn-purple {
-      background: linear-gradient(135deg, #7928ca, #9d4edd);
+      background: linear-gradient(135deg, #2835ca, #4e5add);
       color: #ffffff;
-      box-shadow: 0 4px 15px rgba(157, 78, 221, 0.35);
+      box-shadow: 0 4px 15px rgba(78, 90, 221, 0.35);
       flex: 1;
       min-width: 110px;
     }
 
     .btn-purple:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(157, 78, 221, 0.55);
+      box-shadow: 0 6px 20px rgba(78, 90, 221, 0.55);
     }
 
     .btn-sm {
@@ -413,7 +413,7 @@
     }
 
     .stat-card {
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(26, 15, 42, 0.65);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
       padding: 14px 12px;
@@ -454,14 +454,14 @@
       background: var(--glass-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(0, 242, 254, 0.35);
+      border: 1px solid rgba(0, 203, 254, 0.35);
       border-radius: 20px;
       text-align: left;
       padding: 24px 26px;
       font-size: 0.95rem;
       line-height: 1.7;
-      color: #e2e8f0;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 242, 254, 0.15);
+      color: #e8e2f0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 203, 254, 0.15);
       margin-top: 24px;
       position: relative;
     }
@@ -478,7 +478,7 @@
 
     .auth-tabs {
       display: flex;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(26, 15, 42, 0.6);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       padding: 5px;
@@ -499,18 +499,18 @@
     }
 
     .auth-tab.active {
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      background: linear-gradient(135deg, #00ccff, #6a00ff);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 198, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 204, 255, 0.35);
     }
 
     /* Upload Zone */
     .dropzone {
-      border: 2px dashed rgba(0, 242, 254, 0.4);
+      border: 2px dashed rgba(0, 203, 254, 0.4);
       border-radius: 18px;
       padding: 32px 20px;
       text-align: center;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(26, 15, 42, 0.45);
       cursor: pointer;
       transition: all 0.25s ease;
       margin-bottom: 20px;
@@ -518,7 +518,7 @@
 
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--neon-cyan);
-      background: rgba(0, 242, 254, 0.08);
+      background: rgba(0, 203, 254, 0.08);
       transform: scale(1.01);
     }
 
@@ -531,7 +531,7 @@
     .dropzone-title {
       font-size: 1.05rem;
       font-weight: 700;
-      color: #f1f5f9;
+      color: #f4f1f9;
       margin-bottom: 4px;
     }
 
@@ -561,7 +561,7 @@
       overflow-y: auto;
       border: 1px solid var(--glass-border);
       border-radius: 14px;
-      background: rgba(10, 15, 30, 0.6);
+      background: rgba(18, 10, 30, 0.6);
     }
 
     /* Custom Scrollbar */
@@ -569,14 +569,14 @@
       width: 8px;
     }
     .table-wrapper::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(26, 15, 42, 0.6);
     }
     .table-wrapper::-webkit-scrollbar-thumb {
-      background: rgba(0, 242, 254, 0.3);
+      background: rgba(0, 203, 254, 0.3);
       border-radius: 4px;
     }
     .table-wrapper::-webkit-scrollbar-thumb:hover {
-      background: rgba(0, 242, 254, 0.6);
+      background: rgba(0, 203, 254, 0.6);
     }
 
     table {
@@ -587,7 +587,7 @@
     }
 
     th {
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(26, 15, 42, 0.95);
       position: sticky;
       top: 0;
       padding: 12px 16px;
@@ -602,18 +602,18 @@
     td {
       padding: 11px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      color: #e2e8f0;
+      color: #e8e2f0;
     }
 
     tr:hover td {
-      background: rgba(0, 242, 254, 0.05);
+      background: rgba(0, 203, 254, 0.05);
     }
 
     /* Action buttons in Table */
     .action-edit-btn {
-      background: rgba(0, 198, 255, 0.15);
-      color: #38bdf8;
-      border: 1px solid rgba(0, 242, 254, 0.35);
+      background: rgba(0, 204, 255, 0.15);
+      color: #38d2f8;
+      border: 1px solid rgba(0, 203, 254, 0.35);
       padding: 5px 12px;
       border-radius: 6px;
       font-size: 0.78rem;
@@ -624,9 +624,9 @@
     }
 
     .action-edit-btn:hover {
-      background: rgba(0, 198, 255, 0.35);
+      background: rgba(0, 204, 255, 0.35);
       color: #fff;
-      box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+      box-shadow: 0 0 10px rgba(0, 203, 254, 0.3);
     }
 
     .action-del-btn {
@@ -651,7 +651,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(11, 2, 23, 0.82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       z-index: 1000;
@@ -664,10 +664,10 @@
       max-width: 440px;
       width: 100%;
       background: var(--glass-bg);
-      border: 1px solid rgba(0, 242, 254, 0.4);
+      border: 1px solid rgba(0, 203, 254, 0.4);
       border-radius: 20px;
       padding: 28px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 25px rgba(0, 242, 254, 0.2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 25px rgba(0, 203, 254, 0.2);
       animation: fadeIn 0.25s ease;
     }
 
@@ -691,7 +691,7 @@
       gap: 12px;
       align-items: center;
       flex-wrap: wrap;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(26, 15, 42, 0.55);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
       padding: 14px 18px;
@@ -713,7 +713,7 @@
     }
 
     .storage-day-card {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(26, 15, 42, 0.6);
       border: 1px solid var(--glass-border);
       border-radius: 18px;
       padding: 18px 20px;
@@ -722,7 +722,7 @@
     }
 
     .storage-day-card:hover {
-      border-color: rgba(0, 242, 254, 0.3);
+      border-color: rgba(0, 203, 254, 0.3);
     }
 
     .day-header {
@@ -741,7 +741,7 @@
     }
 
     .session-box {
-      background: rgba(10, 15, 30, 0.7);
+      background: rgba(18, 10, 30, 0.7);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 14px 16px;
@@ -749,8 +749,8 @@
     }
 
     .session-box.has-data {
-      border-color: rgba(0, 242, 254, 0.35);
-      background: rgba(0, 242, 254, 0.03);
+      border-color: rgba(0, 203, 254, 0.35);
+      background: rgba(0, 203, 254, 0.03);
     }
 
     .session-title {
@@ -768,8 +768,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(0, 242, 254, 0.25);
+      background: rgba(26, 15, 42, 0.65);
+      border: 1px solid rgba(0, 203, 254, 0.25);
       border-radius: 14px;
       padding: 10px 18px;
       margin-bottom: 20px;
@@ -818,12 +818,12 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(26, 15, 42, 0.95);
       border: 1px solid var(--neon-cyan);
       color: #fff;
       padding: 14px 22px;
       border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 242, 254, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 203, 254, 0.3);
       display: none;
       z-index: 2000;
       font-size: 0.9rem;
@@ -1305,7 +1305,7 @@
 
         <!-- Class Details Breakdown -->
         <div style="margin-bottom: 20px;">
-          <label style="font-size: 0.85rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
+          <label style="font-size: 0.85rem; font-weight: 700; color: #e8e2f0; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
             CLASS DETAILS
           </label>
           <div class="class-grid">
@@ -1365,8 +1365,8 @@
     <p class="subtitle" id="dept-header-sub">Department Portal</p>
 
     <!-- Empty Roster Banner Alert -->
-    <div id="empty-roster-alert" style="display: none; background: rgba(0, 198, 255, 0.1); border: 1px solid rgba(0, 242, 254, 0.4); border-radius: 16px; padding: 18px 22px; margin-bottom: 24px; text-align: center;">
-      <p style="font-size: 0.95rem; color: #bae6fd; margin-bottom: 12px;">
+    <div id="empty-roster-alert" style="display: none; background: rgba(0, 204, 255, 0.1); border: 1px solid rgba(0, 203, 254, 0.4); border-radius: 16px; padding: 18px 22px; margin-bottom: 24px; text-align: center;">
+      <p style="font-size: 0.95rem; color: #d6bafd; margin-bottom: 12px;">
         ℹ️ Your student roster is currently empty. Please upload your class Excel/CSV file to start taking attendance.
       </p>
       <button type="button" class="btn-primary btn-sm" onclick="showTab('roster')">
@@ -1382,11 +1382,11 @@
           <label for="att-selected-date" style="color: var(--neon-cyan); font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; margin: 0;">
             <span>📅 DATE:</span>
           </label>
-          <input type="date" id="att-selected-date" style="background: rgba(10, 15, 30, 0.8); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: 8px; color: #38bdf8; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; outline: none; cursor: pointer;">
+          <input type="date" id="att-selected-date" style="background: rgba(18, 10, 30, 0.8); border: 1px solid rgba(0, 203, 254, 0.35); border-radius: 8px; color: #38d2f8; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; outline: none; cursor: pointer;">
         </div>
         <div class="session-row">
           <span style="color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px;">Auto Session:</span>
-          <span id="auto-session-badge" class="badge" style="background: rgba(0, 242, 254, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 242, 254, 0.35); font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 5px 12px; border-radius: 8px; transition: all 0.2s;" title="Auto-detected from current time. Click to toggle session if needed." onclick="toggleSessionOverride()">
+          <span id="auto-session-badge" class="badge" style="background: rgba(0, 203, 254, 0.15); color: var(--neon-cyan); border: 1px solid rgba(0, 203, 254, 0.35); font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 5px 12px; border-radius: 8px; transition: all 0.2s;" title="Auto-detected from current time. Click to toggle session if needed." onclick="toggleSessionOverride()">
             🌅 Forenoon (FN)
           </span>
         </div>
@@ -1611,7 +1611,7 @@
 
         <!-- Class Details Breakdown in Profile -->
         <div style="margin-bottom: 20px;">
-          <label style="font-size: 0.85rem; font-weight: 700; color: #e2e8f0; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
+          <label style="font-size: 0.85rem; font-weight: 700; color: #e8e2f0; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
             CLASS DETAILS
           </label>
           <div class="class-grid">
@@ -1904,14 +1904,14 @@
         const modeTag = isAuto ? '<span style="font-size:0.68rem; opacity:0.8; margin-left:4px;">(Auto)</span>' : '<span style="font-size:0.68rem; opacity:0.8; margin-left:4px;">(Manual)</span>';
         if (session === 'FN') {
           badgeEl.innerHTML = `🌅 Forenoon (FN) ${modeTag}`;
-          badgeEl.style.background = 'rgba(0, 242, 254, 0.15)';
+          badgeEl.style.background = 'rgba(0, 203, 254, 0.15)';
           badgeEl.style.color = 'var(--neon-cyan)';
-          badgeEl.style.borderColor = 'rgba(0, 242, 254, 0.35)';
+          badgeEl.style.borderColor = 'rgba(0, 203, 254, 0.35)';
         } else {
           badgeEl.innerHTML = `🌇 Afternoon (AN) ${modeTag}`;
-          badgeEl.style.background = 'rgba(245, 158, 11, 0.15)';
+          badgeEl.style.background = 'rgba(108, 11, 245, 0.15)';
           badgeEl.style.color = 'var(--neon-amber)';
-          badgeEl.style.borderColor = 'rgba(245, 158, 11, 0.35)';
+          badgeEl.style.borderColor = 'rgba(108, 11, 245, 0.35)';
         }
       }
     }
@@ -2767,7 +2767,7 @@
             </button>
           </div>
           <!-- Inline report container rendered right in the space (never navigates away to home page) -->
-          <div id="${boxId}" style="display: none; margin-top: 12px; padding: 12px; background: rgba(2, 6, 23, 0.92); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: 10px; font-size: 0.78rem; font-family: 'Consolas', 'Menlo', monospace; line-height: 1.6; animation: fadeIn 0.2s ease;">
+          <div id="${boxId}" style="display: none; margin-top: 12px; padding: 12px; background: rgba(11, 2, 23, 0.92); border: 1px solid rgba(0, 203, 254, 0.35); border-radius: 10px; font-size: 0.78rem; font-family: 'Consolas', 'Menlo', monospace; line-height: 1.6; animation: fadeIn 0.2s ease;">
           </div>
         </div>
       `;
