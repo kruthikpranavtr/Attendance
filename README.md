@@ -1,80 +1,35 @@
-# 🎓 College Attendance Portal
+# College Attendance Portal
 
-A secure, multi-department web application for college faculty to manage student rosters, upload class Excel/CSV sheets, and generate automated attendance reports.
+Class attendance for college faculty, on a phone or a laptop. Open it here: **https://kruthikpranavtr.github.io/Attendance/**
 
-## 🚀 Features
+## What it does
 
-1. **🏛️ Department & Engineering Courses Dropdown**
-   - In both **Create Account (Register)** and **Profile Settings**, select from an extensive list of all major engineering branches:
-     - Computer Science and Engineering (CSE)
-     - Artificial Intelligence and Machine Learning (AIML)
-     - Artificial Intelligence and Data Science (AIDS)
-     - Information Technology (IT)
-     - Electronics and Communication Engineering (ECE)
-     - Electrical and Electronics Engineering (EEE)
-     - Mechanical Engineering (MECH)
-     - Civil Engineering (CIVIL)
-     - Biomedical Engineering (BME)
-     - Biotechnology (BT)
-     - Chemical Engineering (CHEM)
-     - Aerospace Engineering (AERO)
-     - Automobile Engineering (AUTO)
-     - Mechatronics Engineering (MCT)
-     - Cyber Security (CS)
-     - Computer Science and Business Systems (CSBS)
-     - Robotics and Automation (RA), and more.
+- **Attendance**: tap a student once for absent, twice for on-duty. Or type roll numbers; the last digits are enough. Forenoon (before 12:30) and afternoon are kept apart. The report is ready to share, copy or save as a text file.
+- **Register**: every saved session by month. Open, change, share or delete a session. Export the month to Excel: one row for each student with P, A and OD, and one sheet with the daily summary.
+- **Student %**: attendance of each student between two dates, who is below the limit (75% by default), on which days they were absent, and how many sessions they need to get back above it. On-duty counts as attended.
+- **Students**: upload the class from Excel or CSV (a column with the roll number and one with the name), or add students one by one. A changed roll number keeps its history.
+- **Profile**: class details, password, backup and restore.
 
-2. **⚡ Intelligent Auto-Analysis & Class Details Breakdown**
-   - **Year**: Select `I (1st Year)`, `II (2nd Year)`, `III (3rd Year)`, or `IV (4th Year)`.
-   - **Dept (Short Form)**: Dropdown with all engineering abbreviations.
-   - **Section**: Select `A`, `B`, `C`, `D`, `E`, or `None`.
-   - **Auto-Fill Analysis**: When a Department Name is chosen from the course dropdown, the application analyzes the name and **automatically selects the corresponding short form** in the Class Details dropdown!
-   - **Live Class Designation Preview**: As Year, Dept Short Form, or Section are chosen, the live tag automatically renders the combined designation (e.g. `III CSE - A`).
+It works without internet after the first visit, and can be installed from the browser menu ("Add to Home screen").
 
-3. **✏️ Editable Faculty Login ID**
-   - In **Profile Settings**, the **Faculty Email / Login ID** is now fully editable.
-   - Saves updates directly to your profile with duplicate conflict protection.
+## Where the data is
 
-4. **📊 Excel & CSV Student Roster Upload & Edit**
-   - Drag and drop `.xlsx`, `.xls`, or `.csv` class roster files.
-   - Stores students as a key-value dictionary `{ [rollNo]: studentName }`.
-   - **✏️ Edit Student**: Modify any student's roll number or name directly with the interactive edit modal.
-   - **🗑️ Delete Student**: Remove students individually.
-   - **➕ Add Student**: Add lateral or transfer students anytime.
-   - **📥 Download Template**: Clean `.xlsx` and `.csv` templates.
+Only in the browser of the device. There is no server, so nobody else can see it, and it does not appear on another device by itself. Download a backup from the Profile page every week, and use the same file to move to another device. Passwords are kept only as a salted hash; a forgotten password cannot be sent.
 
-5. **📅 Hierarchical Attendance Storage & Replacement System**
-   - **Daily Sessions**: Track both **Forenoon (FN)** and **Afternoon (AN)** attendance sessions.
-   - **Data Hierarchy**: Organizes records strictly by **Year $\rightarrow$ Month $\rightarrow$ Day $\rightarrow$ Session (FN/AN)**:
-     ```json
-     store["2026"]["09"]["11"]["FN"] = { ...record };
-     store["2026"]["09"]["11"]["AN"] = { ...record };
-     ```
-   - **Automatic Replacement Rule**: If attendance is logged again for the same day and session (`FN` or `AN`), it **replaces/overwrites** the existing entry while preserving the other session.
-   - **Monthly Register & Report Viewer**:
-     - Filter and browse stored records by Year and Month.
-     - View side-by-side cards for Forenoon and Afternoon sessions showing Present count, Attendance %, Absentees, and On-Duty students.
-     - Click **"📄 View Report"** to load the complete historical report and stats cards.
-   - **📊 Monthly Export**:
-     - Export entire monthly attendance registers as **Excel (.xlsx)** or **CSV** spreadsheets with comprehensive student and session details.
+## For developers
 
-6. **📏 Dynamic Length & Attendance Calculations**
-   - Automatically computes total students dynamically: `Object.keys(studentDict).length`.
-   - Computes physical present, absentees, on-duty, and attendance percentages.
-   - Five overview stat cards positioned **below the input box** and revealed only on **GET RESULT**.
-   - Absent and OD stat numbers remain blank (`&nbsp;`) when 0.
-   - One-click formatted report generation with **Copy** and **Save TXT**.
+No build step. Everything is in `docs/`:
 
----
+| File | What |
+| --- | --- |
+| `core.js` | the rules: matching roll numbers, counting, percentages, sheets, backup |
+| `app.js` | the pages |
+| `styles.css`, `index.html` | the look |
+| `xlsx.full.min.js` | SheetJS 0.18.5 for Excel files |
+| `sw.js` | works without internet |
 
-## 💻 Quick Start
-
-Open [atteance.html](atteance.html) or [index.html](index.html) in your web browser:
 ```bash
-# Optional local web server
-python -m http.server 8000
-```
-Run tests:
-```bash
-node test_attendance_system.js
+npm start                       # http://localhost:8000
+npm test                        # rules
+python tests/browser_flows.py   # the whole portal in Chrome (pip install playwright)
 ```

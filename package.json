@@ -1,16 +1,10 @@
 {
-  "name": "atteance-project",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "college-attendance-portal",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Class attendance for faculty: tap, report, register and student percentages",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "xlsx": "^0.18.5"
+    "start": "python3 -m http.server 8000 --directory docs",
+    "test": "node --test tests/core.test.js"
   }
 }
