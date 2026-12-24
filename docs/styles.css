@@ -1267,3 +1267,8 @@ h2 { font-size: 1.4rem; color: var(--neon-cyan); margin-bottom: 6px; }
   #stats-table th, #stats-table td { padding: 10px 8px; }
 }
 .nav-tab-btn i { font-style: normal; }
+
+/* Year, short form and section: the whole year must be readable */
+.class-grid { grid-template-columns: 1.45fr 1fr 0.8fr; }
+.class-grid select, .class-grid input { padding-left: 11px; padding-right: 8px; }
+@media (max-width: 400px) { .class-grid { grid-template-columns: 1fr 1fr; } .class-grid > :first-child { grid-column: 1 / -1; } }
